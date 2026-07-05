@@ -1,0 +1,28 @@
+[package]
+name = "cashu-mint-audit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+description = "Async client for the Cashu mint auditor (audit.8333.space) — list audited mints and derive per-mint reliability/health from the round-robin swap history."
+repository = "https://github.com/pablof7z/cashu-mint-audit"
+homepage = "https://audit.8333.space"
+documentation = "https://docs.rs/cashu-mint-audit"
+keywords = ["cashu", "ecash", "bitcoin", "mint", "audit"]
+categories = ["api-bindings", "web-programming::http-client"]
+readme = "README.md"
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[features]
+default = ["rustls"]
+rustls = []
+# Opt into the platform's native TLS instead of rustls.
+native-tls = ["reqwest/native-tls"]
