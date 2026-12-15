@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+workspace=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+task_tmp=$(mktemp -d /tmp/cashu-mint-audit-bazel.XXXXXX)
+cleanup() {
+  rm -rf -- "$task_tmp"
+}
+trap cleanup EXIT HUP INT TERM
+export TMPDIR="$task_tmp"
+
+if [ "$(uname -s)" = Darwin ]; then
+  # Prefer the installed CLT pair unless the caller selected native tools.
+  if [ -z "${DEVELOPER_DIR:-}${CC:-}${SDKROOT:-}" ] && [ -d /Library/Developer/CommandLineTools ]; then
+    export DEVELOPER_DIR=/Library/Developer/CommandLineTools
+  fi
+  export CC="${CC:-$(/usr/bin/xcrun --find clang)}"
+  cashu_macos_sdk="${SDKROOT:-$(/usr/bin/xcrun --sdk macosx --show-sdk-path)}"
+  export BAZEL_CONLYOPTS="-isysroot:$cashu_macos_sdk${BAZEL_CONLYOPTS:+:$BAZEL_CONLYOPTS}"
+  cashu_macos_cxxopts="${BAZEL_CXXOPTS--std=c++17}"
+  export BAZEL_CXXOPTS="-isysroot:$cashu_macos_sdk${cashu_macos_cxxopts:+:$cashu_macos_cxxopts}"
+  export BAZEL_LINKOPTS="-isysroot:$cashu_macos_sdk${BAZEL_LINKOPTS:+:$BAZEL_LINKOPTS}"
+fi
+
+cd "$workspace"
+bazel "$@"

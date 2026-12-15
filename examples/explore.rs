@@ -1,5 +1,5 @@
 //! Live smoke: list the auditor's mints and print each one's health.
-//! `cargo run --example explore` (hits the real network).
+//! `tools/bazelw run //:explore` (hits the real network).
 
 #[tokio::main]
 async fn main() -> Result<(), cashu_mint_audit::AuditError> {

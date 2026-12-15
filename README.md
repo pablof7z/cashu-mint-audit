@@ -63,6 +63,20 @@ let health = client.health_for_url("https://mint.minibits.cash/Bitcoin", 100).aw
 
 `MintHealth::from_swaps` is pure and unit-testable without a network.
 
+## Development
+
+Build and run all Rust tests with Bazel:
+
+```sh
+tools/bazelw test //...
+```
+
+Run the live-network example explicitly with:
+
+```sh
+tools/bazelw run //:explore
+```
+
 ## Caveats
 
 - The auditor is a **best-effort community service**, not ground truth. Health
