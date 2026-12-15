@@ -1,0 +1,48 @@
+load("@crates//:defs.bzl", "aliases", "all_crate_deps", "crate_edition")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_doc_test", "rust_library", "rust_test")
+
+rust_library(
+    name = "lib",
+    srcs = ["src/lib.rs"],
+    aliases = aliases(),
+    crate_name = "cashu_mint_audit",
+    edition = crate_edition(),
+    proc_macro_deps = all_crate_deps(proc_macro = True),
+    version = "0.1.0",
+    deps = all_crate_deps(normal = True),
+    visibility = ["//visibility:public"],
+)
+
+rust_test(
+    name = "unit_test",
+    crate = ":lib",
+)
+
+rust_doc_test(
+    name = "doc_test",
+    crate = ":lib",
+    deps = all_crate_deps(normal = True),
+)
+
+rust_binary(
+    name = "explore",
+    srcs = ["examples/explore.rs"],
+    aliases = aliases(normal_dev = True, proc_macro_dev = True),
+    crate_name = "explore",
+    edition = crate_edition(),
+    proc_macro_deps = all_crate_deps(proc_macro_dev = True),
+    version = "0.1.0",
+    deps = [":lib"] + all_crate_deps(normal_dev = True),
+)
+
+# Cargo treats examples as test binaries under `cargo test --all-targets`.
+rust_test(
+    name = "explore_test",
+    srcs = ["examples/explore.rs"],
+    aliases = aliases(normal_dev = True, proc_macro_dev = True),
+    crate_name = "explore_test",
+    crate_root = "examples/explore.rs",
+    edition = crate_edition(),
+    proc_macro_deps = all_crate_deps(proc_macro_dev = True),
+    deps = [":lib"] + all_crate_deps(normal_dev = True),
+)
